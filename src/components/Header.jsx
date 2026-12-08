@@ -9,9 +9,13 @@ function Bracket({ side }) {
   return <span aria-hidden className={`inline-block h-[17px] w-[4px] border-ink ${sides}`} />;
 }
 
-export default function Header({ section = "Intro" }) {
+// Pages that show "[ ANALYSIS ]" instead of "[ INTRO ]" in the header
+const ANALYSIS_PAGES = ["/select", "/summary"];
+
+export default function Header() {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const section = ANALYSIS_PAGES.some((p) => pathname.startsWith(p)) ? "Analysis" : "Intro";
 
   return (
     <header className="absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between px-8">
