@@ -1,69 +1,84 @@
-import Image from "next/image";
+"use client";
 
+import { useState } from "react";
+import DiamondButton from "@/components/DiamondButton";
+
+/*
+  Landing page (Figma frames 000 and 001).
+  Hovering "TAKE TEST" slides the heading left and hides the left side;
+  hovering "DISCOVER A.I." does the mirror image.
+*/
 export default function Home() {
+  const [hovered, setHovered] = useState(null); // null | "left" | "right"
+
+  const headingPosition =
+    hovered === "right"
+      ? "lg:left-8 lg:translate-x-0 lg:text-left"
+      : hovered === "left"
+        ? "lg:left-[calc(100%-2rem)] lg:-translate-x-full lg:text-right"
+        : "lg:left-1/2 lg:-translate-x-1/2 lg:text-center";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="relative h-dvh min-h-[600px] w-full overflow-hidden">
+      {/* Mobile / tablet: diamond frame behind the heading */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 size-[350px] -translate-x-1/2 -translate-y-1/2 rotate-45 border border-dotted border-line lg:hidden" />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 size-[420px] -translate-x-1/2 -translate-y-1/2 rotate-45 border border-dotted border-line/50 lg:hidden" />
+
+      {/* Left half-diamond + DISCOVER A.I. */}
+      <div
+        className={`absolute left-0 top-1/2 hidden -translate-y-1/2 transition-opacity duration-500 lg:block ${
+          hovered === "right" ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <span className="pointer-events-none absolute left-0 top-1/2 size-[426px] -translate-x-1/2 -translate-y-1/2 rotate-45 border border-dashed border-line" />
+        <div
+          className="relative pl-8"
+          onMouseEnter={() => setHovered("left")}
+          onMouseLeave={() => setHovered(null)}
+        >
+          <DiamondButton label="Discover A.I." direction="left" />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+
+      {/* Right half-diamond + TAKE TEST */}
+      <div
+        className={`absolute right-0 top-1/2 hidden -translate-y-1/2 transition-opacity duration-500 lg:block ${
+          hovered === "left" ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <span className="pointer-events-none absolute right-0 top-1/2 size-[426px] -translate-y-1/2 translate-x-1/2 rotate-45 border border-dashed border-line" />
+        <div
+          className="relative pr-8"
+          onMouseEnter={() => setHovered("right")}
+          onMouseLeave={() => setHovered(null)}
+        >
+          <DiamondButton label="Take test" direction="right" href="/testing" />
         </div>
-      </main>
-    </div>
+      </div>
+
+      {/* Heading */}
+      <h1
+        className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-[60px] font-light leading-[1] tracking-[-0.07em] transition-all duration-700 ease-in-out sm:text-[90px] lg:text-[128px] lg:leading-[120px] ${headingPosition}`}
+      >
+        Sophisticated
+        <br />
+        skincare
+      </h1>
+
+      {/* Mobile / tablet: description + CTA under the heading */}
+      <div className="absolute inset-x-0 top-[calc(50%+110px)] flex flex-col items-center gap-6 px-8 text-center lg:hidden">
+        <p className="max-w-[300px] text-[14px] uppercase leading-6 text-ink/70">
+          Skinstric developed an A.I. that creates a highly-personalised routine tailored to what
+          your skin needs.
+        </p>
+        <DiamondButton label="Enter experience" direction="right" href="/testing" />
+      </div>
+
+      {/* Desktop: description bottom-left */}
+      <p className="absolute bottom-[26px] left-8 hidden max-w-[316px] text-[14px] uppercase leading-6 lg:block">
+        Skinstric developed an A.I. that creates a highly-personalised routine tailored to what
+        your skin needs.
+      </p>
+    </main>
   );
 }
