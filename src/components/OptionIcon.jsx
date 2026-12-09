@@ -3,15 +3,17 @@
   a dotted diamond, a round icon button in the middle, and a label
   joined to the icon by a thin diagonal line.
   - labelPosition: "top-right" (camera) or "bottom-left" (gallery)
+  - dimmed: greys the option out (used while the camera pop-up is open)
+  - children: optional pop-up placed beside the icon
 */
 import Rhombuses from "@/components/Rhombuses";
 
-export default function OptionIcon({ icon: Icon, label, labelPosition, onClick, disabled }) {
+export default function OptionIcon({ icon: Icon, label, labelPosition, onClick, disabled, dimmed, children }) {
   const isTopRight = labelPosition === "top-right";
 
   return (
-    <Rhombuses size={482} maxVw={65}>
-      <div className="relative">
+    <Rhombuses size={482} maxVw={65} className={children ? "z-20" : ""}>
+      <div className={`relative transition-opacity duration-300 ${dimmed ? "opacity-30" : ""}`}>
         <button
           type="button"
           onClick={onClick}
@@ -56,6 +58,7 @@ export default function OptionIcon({ icon: Icon, label, labelPosition, onClick, 
           {label.join(" ")}
         </p>
       </div>
+      {children}
     </Rhombuses>
   );
 }

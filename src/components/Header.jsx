@@ -6,19 +6,26 @@ import { usePathname } from "next/navigation";
 // Thin square bracket drawn with borders (matches the Figma "[ INTRO ]" marks)
 function Bracket({ side }) {
   const sides = side === "left" ? "border-l border-t border-b" : "border-r border-t border-b";
-  return <span aria-hidden className={`inline-block h-[17px] w-[4px] border-ink ${sides}`} />;
+  return <span aria-hidden className={`inline-block h-[17px] w-[4px] border-current ${sides}`} />;
 }
 
 // Pages that show "[ ANALYSIS ]" instead of "[ INTRO ]" in the header
-const ANALYSIS_PAGES = ["/select", "/summary"];
+const ANALYSIS_PAGES = ["/select", "/summary", "/camera"];
+// Pages with a dark (camera) background, so the header text turns white
+const DARK_PAGES = ["/camera"];
 
 export default function Header() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const section = ANALYSIS_PAGES.some((p) => pathname.startsWith(p)) ? "Analysis" : "Intro";
+  const isDark = DARK_PAGES.some((p) => pathname.startsWith(p));
 
   return (
-    <header className="absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between px-8">
+    <header
+      className={`absolute inset-x-0 top-0 z-30 flex h-16 items-center justify-between px-8 ${
+        isDark ? "text-paper" : "text-ink"
+      }`}
+    >
       <div className="flex items-center gap-4">
         <Link
           href="/"

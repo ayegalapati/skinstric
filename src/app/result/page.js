@@ -6,14 +6,15 @@ import { LuAperture } from "react-icons/lu";
 import { PiImageSquareFill } from "react-icons/pi";
 import DiamondButton from "@/components/DiamondButton";
 import OptionIcon from "@/components/OptionIcon";
+import CameraPermission from "@/components/CameraPermission";
 import Rhombuses from "@/components/Rhombuses";
 import { submitPhaseTwo, saveAnalysis } from "@/lib/api";
 import { prepareImage, isImageFile } from "@/lib/image";
 
 /*
-  Phase 2 (Figma frames 005 and 011).
-  Choose "scan your face" (camera, Phase 3) or "access gallery" (upload),
-  convert the image to Base64, send it to the API, then go to /select.
+  Phase 2 (Figma frames 005, 006 and 011).
+  Choose "scan your face" (asks permission, then goes to /camera) or
+  "access gallery" (upload): convert the image to Base64, send it to the API, then go to /select.
 */
 export default function Result() {
   const router = useRouter();
@@ -22,6 +23,7 @@ export default function Result() {
   const [preview, setPreview] = useState(null); // data URL of the chosen image
   const [status, setStatus] = useState("idle"); // "idle" | "loading" | "error"
   const [error, setError] = useState("");
+  const [askCamera, setAskCamera] = useState(false); // shows the camera pop-up
 
   async function analyse(file) {
     setError("");
@@ -92,18 +94,27 @@ export default function Result() {
           </Rhombuses>
         </div>
       ) : (
-        <div className="flex min-h-dvh flex-col items-center justify-center gap-0 px-4 pb-24 pt-32 md:flex-row md:justify-around md:gap-8 md:py-0">
+        <div className="flex min-h-dvh flex-col items-center justify-center gap-0 px-4 pb-28 pt-32 lg:flex-row lg:justify-around lg:gap-8 lg:py-0">
           <OptionIcon
             icon={LuAperture}
             label={["Allow A.I.", "to scan your face"]}
             labelPosition="top-right"
-            onClick={() => router.push("/camera")}
-          />
+            onClick={() => setAskCamera(true)}
+          >
+            {askCamera && (
+              <CameraPermission
+                onAllow={() => router.push("/camera")}
+                onDeny={() => setAskCamera(false)}
+              />
+            )}
+          </OptionIcon>
           <OptionIcon
             icon={PiImageSquareFill}
             label={["Allow A.I.", "access gallery"]}
             labelPosition="bottom-left"
             onClick={() => fileInputRef.current?.click()}
+            disabled={askCamera}
+            dimmed={askCamera}
           />
         </div>
       )}
